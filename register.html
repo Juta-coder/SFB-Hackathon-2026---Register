@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFB Hackathon 2026 - ใบสมัคร / Team Registration</title>
+<style>
+  :root{
+    --navy:#1B4D8F;
+    --navy-light:#5CA8E8;
+    --gold:#FFC72C;
+    --gold-dark:#E0A800;
+    --stronger:#2E6FBF;
+    --faster:#E6392B;
+    --better:#12A99B;
+    --text:#1F2937;
+    --muted:#64748B;
+    --border:#D7E3F5;
+    --bg:#EAF1FC;
+    --danger:#C0392B;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Segoe UI', Tahoma, Arial, sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;
+  }
+  header{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color:#fff; padding:28px 20px 24px; text-align:center;
+  }
+  .logo-wrap{display:flex; justify-content:center; margin-bottom:14px;}
+  .logo-img{height:150px; width:150px; object-fit:contain; border-radius:18px; background:#fff; padding:8px; box-shadow:0 4px 14px rgba(0,0,0,.25);}
+  @media (max-width:480px){ .logo-img, .logo-fallback{height:120px; width:120px;} }
+  .logo-fallback{
+    height:150px; width:150px; border-radius:18px; background:#fff;
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .logo-fallback .star{color:var(--gold); font-size:20px; line-height:1;}
+  .logo-fallback .wordmark{font-weight:900; font-size:38px; letter-spacing:.5px; line-height:1; margin-top:4px;}
+  .logo-fallback .wordmark span.s{color:var(--stronger);}
+  .logo-fallback .wordmark span.f{color:var(--faster);}
+  .logo-fallback .wordmark span.b{color:var(--better);}
+  .logo-fallback .sub{font-size:8px; letter-spacing:.5px; color:var(--muted); font-weight:700; margin-top:4px;}
+  header h1{margin:0 0 6px; font-size:22px;}
+  header p{margin:0; opacity:.85; font-size:14px;}
+  .badge-row{margin-top:14px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+  .badge{background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.4); padding:4px 12px; border-radius:20px; font-size:12px;}
+  .wrap{max-width:760px; margin:-18px auto 60px; padding:0 16px;}
+  .card{
+    background:var(--white); border-radius:12px; padding:22px 20px;
+    margin-bottom:16px; box-shadow:0 2px 10px rgba(0,0,0,.06); border:1px solid var(--border);
+  }
+  .card h2{
+    font-size:16px; margin:0 0 4px; color:var(--navy);
+    display:flex; align-items:center; gap:8px;
+  }
+  .card h2 .num{
+    background:var(--navy-light); color:#fff; width:24px; height:24px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0;
+  }
+  .card .hint{font-size:12.5px; color:var(--muted); margin:0 0 16px 32px;}
+  label{display:block; font-size:13.5px; font-weight:600; margin-bottom:5px; color:var(--text);}
+  label .req{color:var(--danger); margin-left:2px;}
+  label .opt{color:var(--muted); font-weight:400; font-size:12px;}
+  input[type=text], input[type=email], input[type=tel], input[type=number], textarea, select{
+    width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px;
+    font-size:14px; font-family:inherit; background:#fff; margin-bottom:14px;
+  }
+  input:focus, textarea:focus, select:focus{outline:2px solid var(--navy-light); outline-offset:0; border-color:var(--navy-light);}
+  textarea{min-height:70px; resize:vertical;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:0 12px;}
+  @media (max-width:560px){.grid2{grid-template-columns:1fr;}}
+  .track-options{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:6px;}
+  @media (max-width:560px){.track-options{grid-template-columns:1fr;}}
+  .track-card{
+    border:2px solid var(--border); border-radius:10px; padding:12px 10px; cursor:pointer;
+    text-align:center; transition:.15s; position:relative;
+  }
+  .track-card input{position:absolute; opacity:0; top:8px; left:8px; margin:0;}
+  .track-card strong{display:block; font-size:14px; margin-bottom:2px;}
+  .track-card span{font-size:12px; color:var(--muted);}
+  .track-card[data-track="Stronger"].selected{border-color:var(--stronger); background:#EAF1FC;}
+  .track-card[data-track="Faster"].selected{border-color:var(--faster); background:#FDECEA;}
+  .track-card[data-track="Better"].selected{border-color:var(--better); background:#E8F9F6;}
+  .member-block{
+    border:1px dashed var(--border); border-radius:10px; padding:14px 14px 2px; margin-bottom:12px; position:relative; background:#fbfcfe;
+  }
+  .member-block .member-title{font-size:13px; font-weight:700; color:var(--navy); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;}
+  .remove-btn{background:none; border:none; color:var(--danger); font-size:12.5px; cursor:pointer; font-weight:600;}
+  .add-member-btn{
+    background:#EAF1FC; color:var(--navy); border:1px dashed var(--navy-light);
+    border-radius:8px; padding:10px; width:100%; font-size:13.5px; font-weight:600; cursor:pointer; margin-top:4px;
+  }
+  .checkbox-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin-bottom:8px;}
+  @media (max-width:560px){.checkbox-grid{grid-template-columns:1fr;}}
+  .chk-row, .radio-row{display:flex; align-items:flex-start; gap:8px; font-size:13.5px; padding:4px 0;}
+  .chk-row input, .radio-row input{margin-top:3px; flex-shrink:0;}
+  .chk-row .th-note{color:var(--muted); font-size:12px;}
+  .declare .chk-row{background:#FFF8E5; border:1px solid #F1DFA6; padding:10px; border-radius:8px; margin-bottom:8px;}
+  .rule-link{color:var(--navy); font-weight:700; text-decoration:underline;}
+  .rule-link:hover{color:var(--navy-light);}
+  button.submit-btn{
+    width:100%; background:var(--gold); color:var(--navy); border:none; padding:15px; font-size:16px;
+    font-weight:800; border-radius:10px; cursor:pointer; margin-top:6px;
+  }
+  button.submit-btn:hover{background:var(--gold-dark);}
+  button.submit-btn:disabled{background:#e8d9ac; color:#8a7a45; cursor:not-allowed;}
+  .team-code-box{
+    background:#EAF1FC; border:1px solid var(--navy-light); border-radius:8px; padding:10px 12px;
+    font-size:13.5px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .team-code-box strong{color:var(--navy); font-size:16px; letter-spacing:1px;}
+  .baseline-note{font-size:12px; color:var(--muted); margin:-8px 0 14px; background:#F5F8FF; border:1px dashed var(--border); padding:8px 10px; border-radius:8px;}
+  #successScreen{display:none; text-align:center; padding:50px 20px;}
+  #successScreen .check{font-size:52px;}
+  #successScreen h2{color:var(--navy);}
+  #successScreen .code{font-size:22px; font-weight:800; color:var(--navy-light); letter-spacing:2px; margin:10px 0;}
+  #formScreen.hidden{display:none;}
+  .error-banner{background:#fdecea; border:1px solid #f5b7b1; color:var(--danger); padding:10px 14px; border-radius:8px; font-size:13.5px; margin-bottom:14px; display:none;}
+  footer{text-align:center; font-size:12px; color:var(--muted); padding:20px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <img src="sfb-logo.png" alt="SFB Hackathon 2026 logo" class="logo-img"
+         onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+    <div class="logo-fallback" id="logoFallback">
+      <div class="star">★</div>
+      <div class="wordmark"><span class="s">S</span><span class="f">F</span><span class="b">B</span></div>
+      <div class="sub">STRONGER·FASTER·BETTER</div>
+    </div>
+  </div>
+  <h1>🚀 SFB Hackathon 2026 — ใบสมัคร</h1>
+  <p>Team Registration Form · Stronger / Faster / Better</p>
+  <div class="badge-row">
+    <span class="badge">ทีมละ 1–5 คน</span>
+    <span class="badge">ต้องมี Manager Sponsor</span>
+    <span class="badge">ต้องใช้ Digital Tool ≥ 1</span>
+    <span class="badge">ลงมือทำจริง วัดผลจริง</span>
+    <span class="badge">Baseline ก่อนทำ–หลังทำ *จำเป็น</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div id="formScreen">
+  <form id="regForm">
+
+    <div class="team-code-box">
+      <span>รหัสทีมของคุณ (Team Code)</span>
+      <strong>ระบบจะออกให้อัตโนมัติตามลำดับการสมัคร หลังกดส่งฟอร์ม</strong>
+    </div>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <!-- 1. Team Info -->
+    <div class="card">
+      <h2><span class="num">1</span> ข้อมูลทีม (Team Info)</h2>
+      <p class="hint">ตั้งชื่อทีมและเลือก Track ที่จะแข่งขัน (เลือกได้ 1 Track)</p>
+
+      <label>ชื่อทีม (Team Name)<span class="req">*</span></label>
+      <input type="text" id="teamName" required>
+
+      <label>เลือก Track<span class="req">*</span></label>
+      <div class="track-options" id="trackOptions">
+        <label class="track-card" data-track="Stronger">
+          <input type="radio" name="track" value="Stronger" required>
+          <strong>💪 Stronger</strong>
+          <span>ลดต้นทุน / Cost Reduction</span>
+        </label>
+        <label class="track-card" data-track="Faster">
+          <input type="radio" name="track" value="Faster">
+          <strong>⚡ Faster</strong>
+          <span>ลดเวลา / Automation</span>
+        </label>
+        <label class="track-card" data-track="Better">
+          <input type="radio" name="track" value="Better">
+          <strong>✨ Better</strong>
+          <span>คุณภาพ / ลดข้อผิดพลาด</span>
+        </label>
+      </div>
+
+      <label>หน่วยงาน / ฝ่าย (Department)<span class="req">*</span></label>
+      <input type="text" id="department" required>
+    </div>
+
+    <!-- 2. Team Members -->
+    <div class="card">
+      <h2><span class="num">2</span> สมาชิกในทีม (Team Members)</h2>
+      <p class="hint">1–5 คนต่อทีม แผนกใดก็ได้ · คนแรก = หัวหน้าทีม (Team Lead)</p>
+      <div id="membersContainer"></div>
+      <button type="button" class="add-member-btn" id="addMemberBtn">+ เพิ่มสมาชิก (Add Member)</button>
+    </div>
+
+    <!-- 3. Manager Sponsor -->
+    <div class="card">
+      <h2><span class="num">3</span> Manager Sponsor</h2>
+      <p class="hint">ผู้บริหาร/หัวหน้างานที่รับรองและอนุมัติให้ทีมเข้าร่วม (จำเป็น)</p>
+      <div class="grid2">
+        <div>
+          <label>ชื่อ-นามสกุล<span class="req">*</span></label>
+          <input type="text" id="sponsorName" required>
+        </div>
+        <div>
+          <label>ตำแหน่ง (Position)<span class="req">*</span></label>
+          <input type="text" id="sponsorPosition" required>
+        </div>
+      </div>
+      <label>อีเมล (Email)<span class="req">*</span></label>
+      <input type="email" id="sponsorEmail" required>
+    </div>
+
+    <!-- 4. Project Details -->
+    <div class="card">
+      <h2><span class="num">4</span> รายละเอียดโครงการ (Project Details)</h2>
+
+      <label>ปัญหาที่จะแก้ (Problem Statement)<span class="req">*</span></label>
+      <textarea id="problemStatement" required placeholder="อธิบายปัญหาปัจจุบันสั้นๆ และผลกระทบต่อธุรกิจ"></textarea>
+
+      <label>ทำไมถึงเลือก Track นี้ (Why this track)<span class="req">*</span></label>
+      <textarea id="whyTrack" required placeholder="เชื่อมโยงปัญหากับ Track ที่เลือก"></textarea>
+
+      <label>Digital Tool ที่จะใช้ (เลือกอย่างน้อย 1 อย่าง และเปลี่ยนแปลงได้ภายหลัง)<span class="req">*</span></label>
+      <div class="checkbox-grid" id="toolGrid">
+        <label class="chk-row"><input type="checkbox" value="Excel / Power BI Dashboard">Excel / Power BI Dashboard <span class="th-note">(แดชบอร์ดข้อมูล)</span></label>
+        <label class="chk-row"><input type="checkbox" value="AI Chatbot / Assistant">AI Chatbot / Assistant <span class="th-note">(แชทบอท / ผู้ช่วย AI)</span></label>
+        <label class="chk-row"><input type="checkbox" value="Mobile / Web App">Mobile / Web App <span class="th-note">(แอปมือถือ / เว็บแอป)</span></label>
+        <label class="chk-row"><input type="checkbox" value="IoT / Sensor">IoT / Sensor <span class="th-note">(เซนเซอร์ IoT)</span></label>
+        <label class="chk-row"><input type="checkbox" value="Automation / RPA">Automation / RPA <span class="th-note">(ระบบอัตโนมัติ)</span></label>
+        <label class="chk-row"><input type="checkbox" value="ระบบ ERP / Database">ระบบ ERP / Database <span class="th-note">(ERP / ฐานข้อมูล)</span></label>
+      </div>
+      <label>อื่นๆ ระบุ (Other, if any)<span class="opt"> (ไม่บังคับ)</span></label>
+      <input type="text" id="toolOther" placeholder="ระบุเครื่องมืออื่น...">
+
+      <label>ตัวชี้วัด (KPI) ที่จะวัดผล<span class="req">*</span></label>
+      <input type="text" id="kpiName" required placeholder="เช่น ต้นทุน/ครั้ง, เวลา/รอบ, ของเสีย/เดือน">
+
+      <label>Baseline Data — ข้อมูลปัจจุบัน (บังคับตามกติกา)<span class="req">*</span></label>
+      <div class="grid2">
+        <div>
+          <label>ค่าก่อนทำ (Before)<span class="req">*</span></label>
+          <input type="text" id="baselineBefore" required placeholder="เช่น 30 นาที/รอบ">
+        </div>
+        <div>
+          <label>ค่าเป้าหมายหลังทำ (After / Target)<span class="req">*</span></label>
+          <input type="text" id="baselineAfter" required placeholder="เช่น 10 นาที/รอบ">
+        </div>
+      </div>
+      <p class="baseline-note">* หลังทำ = เป้าหมายที่ทีมตั้งไว้ ยังไม่ใช่ผลจริง จะอัปเดตเป็นผลจริงตอนส่งประเมิน ROI ช่วงสัปดาห์ที่ 11–14</p>
+    </div>
+
+    <!-- 5. Declaration -->
+    <div class="card declare">
+      <h2><span class="num">5</span> คำยืนยัน (Declaration)</h2>
+      <label class="chk-row">
+        <input type="checkbox" id="declare1" required>
+        ทีมยืนยันว่าโครงการนี้เป็นโครงการใหม่ไม่ซ้ำกับงานที่ทำอยู่แล้วหรือได้รับงบประมาณอนุมัติไปก่อนแล้ว (กฎเหล็ก)
+      </label>
+      <label class="chk-row">
+        <input type="checkbox" id="declare2" required>
+        <strong>Manager Sponsor</strong> รับทราบและอนุมัติให้ทีมเข้าร่วมกิจกรรมนี้แล้ว
+      </label>
+      <label class="chk-row">
+        <input type="checkbox" id="declare3" required>
+        ทีมรับทราบและยินยอมปฏิบัติตามเงื่อนไขการแข่งขัน SFB Hackathon 2026 ทุกข้อ
+      </label>
+      <p class="baseline-note" style="margin-top:-2px;">มีคำถามเพิ่มเติม <a href="https://juta-coder.github.io/SFB-Hackathon-2026/" target="_blank" rel="noopener" class="rule-link">คลิกที่นี่</a></p>
+
+      <label>หมายเหตุเพิ่มเติม<span class="opt"> (ไม่บังคับ)</span></label>
+      <textarea id="notes" placeholder="ข้อมูลเพิ่มเติมที่อยากแจ้งคณะกรรมการ"></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">ส่งใบสมัคร (Submit Registration)</button>
+  </form>
+</div>
+
+<div id="successScreen">
+  <div class="check">✅</div>
+  <h2>ส่งใบสมัครสำเร็จ!</h2>
+  <p>รหัสทีมของคุณคือ</p>
+  <div class="code" id="successCode"></div>
+  <p style="color:var(--muted); font-size:13.5px; max-width:420px; margin:0 auto;">
+    กรุณาบันทึกรหัสทีมนี้ไว้ใช้อ้างอิง<br><br>
+    ขั้นตอนต่อไป: พัฒนาวิธีการแก้ปัญหาภายใน 21 สิงหาคม 2026
+  </p>
+</div>
+
+</div>
+
+<footer>SFB Hackathon 2026 · Stronger · Faster · Better · Thai Wah</footer>
+
+<script>
+// ============ CONFIG ============
+// วางลิงก์ Google Apps Script Web App ที่นี่ (ดูขั้นตอนใน SETUP_GUIDE.md)
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxHq-WsUNtjT6X5knXAFgy0CDBw5J8hDvPsUeTAPzvuFjpKwOgLreom0Cc-ShWKCI4qEQ/exec";
+const MAX_MEMBERS = 5;
+// =================================
+
+let memberCount = 0;
+
+function memberFieldsHTML(index, isLead){
+  return `
+    <div class="member-block" data-index="${index}">
+      <div class="member-title">
+        <span>${isLead ? '👑 หัวหน้าทีม (Team Lead)' : '👤 สมาชิก #' + (index+1)}</span>
+        ${isLead ? '' : '<button type="button" class="remove-btn" onclick="removeMember(' + index + ')">ลบ ✕</button>'}
+      </div>
+      <div class="grid2">
+        <div>
+          <label>ชื่อ-นามสกุล<span class="req">*</span></label>
+          <input type="text" class="m-name" required>
+        </div>
+        <div>
+          <label>รหัสพนักงาน (Employee ID)<span class="req">*</span></label>
+          <input type="text" class="m-id" required>
+        </div>
+      </div>
+      <label>อีเมล<span class="req">*</span></label>
+      <input type="email" class="m-email" required>
+    </div>
+  `;
+}
+
+function addMember(isLead=false){
+  if (memberCount >= MAX_MEMBERS) return;
+  const container = document.getElementById('membersContainer');
+  const div = document.createElement('div');
+  div.innerHTML = memberFieldsHTML(memberCount, isLead);
+  container.appendChild(div.firstElementChild);
+  memberCount++;
+  updateAddBtn();
+}
+
+function removeMember(index){
+  const block = document.querySelector(`.member-block[data-index="${index}"]`);
+  if (block) block.remove();
+  memberCount--;
+  updateAddBtn();
+}
+
+function updateAddBtn(){
+  document.getElementById('addMemberBtn').style.display = memberCount >= MAX_MEMBERS ? 'none' : 'block';
+}
+
+// init: team lead required by default
+addMember(true);
+
+document.getElementById('addMemberBtn').addEventListener('click', () => addMember(false));
+
+// track card visual selection
+document.querySelectorAll('.track-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.track-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    card.querySelector('input').checked = true;
+  });
+});
+
+// submit
+document.getElementById('regForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const errorBanner = document.getElementById('errorBanner');
+  errorBanner.style.display = 'none';
+
+  const track = document.querySelector('input[name=track]:checked');
+  const tools = Array.from(document.querySelectorAll('#toolGrid input:checked')).map(c => c.value);
+  const toolOther = document.getElementById('toolOther').value.trim();
+  if (toolOther) tools.push(toolOther);
+
+  if (!track){ showError('กรุณาเลือก Track'); return; }
+  if (tools.length === 0){ showError('กรุณาเลือก Digital Tool อย่างน้อย 1 อย่าง'); return; }
+
+  const memberBlocks = document.querySelectorAll('.member-block');
+  const members = Array.from(memberBlocks).map(b => ({
+    name: b.querySelector('.m-name').value.trim(),
+    id: b.querySelector('.m-id').value.trim(),
+    email: b.querySelector('.m-email').value.trim()
+  }));
+
+  if (GOOGLE_SCRIPT_URL.includes('PASTE_YOUR')){
+    showError('⚠️ ยังไม่ได้ตั้งค่า Google Script URL — ดูขั้นตอนใน SETUP_GUIDE.md ก่อนใช้งานจริง');
+    return;
+  }
+
+  const payload = {
+    teamName: document.getElementById('teamName').value.trim(),
+    track: track.value,
+    department: document.getElementById('department').value.trim(),
+    sponsorName: document.getElementById('sponsorName').value.trim(),
+    sponsorPosition: document.getElementById('sponsorPosition').value.trim(),
+    sponsorEmail: document.getElementById('sponsorEmail').value.trim(),
+    teamSize: members.length,
+    members: members,
+    problemStatement: document.getElementById('problemStatement').value.trim(),
+    whyTrack: document.getElementById('whyTrack').value.trim(),
+    digitalTools: tools.join(', '),
+    kpiName: document.getElementById('kpiName').value.trim(),
+    baselineBefore: document.getElementById('baselineBefore').value.trim(),
+    baselineAfter: document.getElementById('baselineAfter').value.trim(),
+    notes: document.getElementById('notes').value.trim()
+  };
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'กำลังส่ง...';
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(res => res.json())
+  .then(data => {
+    if (data.result !== 'success') throw new Error(data.error || 'unknown error');
+    document.getElementById('formScreen').classList.add('hidden');
+    document.getElementById('successCode').textContent = data.teamCode || '(เช็คอีเมลยืนยัน)';
+    document.getElementById('successScreen').style.display = 'block';
+    window.scrollTo(0,0);
+  }).catch(() => {
+    showError('ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
+    btn.disabled = false;
+    btn.textContent = 'ส่งใบสมัคร (Submit Registration)';
+  });
+
+  function showError(msg){
+    errorBanner.textContent = msg;
+    errorBanner.style.display = 'block';
+    errorBanner.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFB Hackathon 2026 — Admin Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --navy:#1B4D8F; --navy-light:#5CA8E8; --gold:#FFC72C;
+    --stronger:#2E6FBF; --faster:#E6392B; --better:#12A99B;
+    --text:#1F2937; --muted:#64748B; --border:#D7E3F5;
+    --bg:#EAF1FC; --danger:#c0392b; --white:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Segoe UI', Tahoma, Arial, sans-serif; background:var(--bg); color:var(--text);}
+  header{background:linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%); color:#fff; padding:20px;}
+  header h1{margin:0 0 4px; font-size:20px;}
+  header p{margin:0; opacity:.85; font-size:13px;}
+  .wrap{max-width:1100px; margin:20px auto 60px; padding:0 16px;}
+
+  /* ---- Gate ---- */
+  #gate{max-width:360px; margin:80px auto; background:#fff; padding:28px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.08); text-align:center;}
+  #gate input{width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; margin:14px 0;}
+  #gate button{width:100%; background:var(--gold); color:var(--navy); border:none; padding:11px; border-radius:8px; font-weight:800; cursor:pointer; font-size:14px;}
+  #gate .err{color:var(--danger); font-size:12.5px; display:none; margin-top:6px;}
+
+  /* ---- Dashboard ---- */
+  #dashboard{display:none;}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px;}
+  @media (max-width:800px){.stats{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{background:#fff; border:1px solid var(--border); border-radius:10px; padding:14px; text-align:center;}
+  .stat-card .n{font-size:22px; font-weight:800; color:var(--navy);}
+  .stat-card .l{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .toolbar{display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; align-items:center;}
+  .toolbar input[type=text]{flex:1; min-width:180px; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13.5px;}
+  .toolbar select{padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13.5px;}
+  .btn{padding:9px 16px; border-radius:8px; border:none; font-size:13.5px; font-weight:700; cursor:pointer;}
+  .btn-primary{background:var(--gold); color:var(--navy);}
+  .btn-secondary{background:#fff; color:var(--navy); border:1px solid var(--navy-light);}
+  .table-wrap{background:#fff; border:1px solid var(--border); border-radius:10px; overflow:auto; max-height:70vh;}
+  table{border-collapse:collapse; width:100%; font-size:12.5px; white-space:nowrap;}
+  th, td{padding:8px 10px; border-bottom:1px solid var(--border); text-align:left;}
+  th{background:#EAF1FC; position:sticky; top:0; color:var(--navy); cursor:pointer;}
+  tr:hover td{background:#fafcff;}
+  .track-pill{padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;}
+  .track-Stronger{background:#E8F0FF; color:var(--stronger);}
+  .track-Faster{background:#FDECEA; color:var(--faster);}
+  .track-Better{background:#E8F9F6; color:var(--better);}
+  .empty-msg{text-align:center; padding:40px; color:var(--muted); font-size:13.5px;}
+  .last-updated{font-size:12px; color:var(--muted); margin-top:10px;}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <h2>🔒 SFB Hackathon 2026 Admin</h2>
+  <p style="font-size:13px; color:var(--muted);">ใส่รหัสผ่านสำหรับทีมงานเท่านั้น</p>
+  <input type="password" id="passInput" placeholder="รหัสผ่าน">
+  <button onclick="checkPass()">เข้าสู่ระบบ</button>
+  <div class="err" id="gateErr">รหัสผ่านไม่ถูกต้อง</div>
+</div>
+
+<div id="dashboard">
+  <header>
+    <h1>📊 SFB Hackathon 2026 — Admin Dashboard</h1>
+    <p>ข้อมูลทีมที่สมัครทั้งหมด (ดึงสดจาก Google Sheet)</p>
+  </header>
+
+  <div class="wrap">
+    <div class="stats" id="statsRow"></div>
+
+    <div class="toolbar">
+      <input type="text" id="searchBox" placeholder="ค้นหาชื่อทีม / แผนก / sponsor...">
+      <select id="trackFilter">
+        <option value="">ทุก Track</option>
+        <option value="Stronger">Stronger</option>
+        <option value="Faster">Faster</option>
+        <option value="Better">Better</option>
+      </select>
+      <button class="btn btn-secondary" onclick="loadData()">🔄 รีเฟรชข้อมูล</button>
+      <button class="btn btn-primary" onclick="exportExcel()">⬇️ Export to Excel</button>
+    </div>
+
+    <div class="table-wrap">
+      <table id="dataTable">
+        <thead><tr id="tableHead"></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="last-updated" id="lastUpdated"></div>
+  </div>
+</div>
+
+<script>
+// ============ CONFIG ============
+// วางลิงก์ CSV ที่ได้จาก Google Sheet > File > Share > Publish to web (เลือกชีท Registrations, format CSV)
+const CSV_URL = "PASTE_YOUR_PUBLISHED_GOOGLE_SHEET_CSV_URL_HERE";
+// ตั้งรหัสผ่านสำหรับเข้าหน้า Admin (แก้เป็นของตัวเอง — ไม่ใช่ security ระดับสูง แค่กันคนบังเอิญเปิดเจอ)
+const ADMIN_PASSCODE = "sfb2026";
+// =================================
+
+let allRows = [];
+let headers = [];
+
+function checkPass(){
+  const val = document.getElementById('passInput').value;
+  if (val === ADMIN_PASSCODE){
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    loadData();
+  } else {
+    document.getElementById('gateErr').style.display = 'block';
+  }
+}
+document.getElementById('passInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkPass(); });
+
+// robust-ish CSV parser (handles quoted fields with commas/newlines)
+function parseCSV(text){
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i], next = text[i+1];
+    if (inQuotes){
+      if (c === '"' && next === '"'){ field += '"'; i++; }
+      else if (c === '"'){ inQuotes = false; }
+      else { field += c; }
+    } else {
+      if (c === '"'){ inQuotes = true; }
+      else if (c === ','){ row.push(field); field=''; }
+      else if (c === '\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+      else if (c === '\r'){ /* skip */ }
+      else { field += c; }
+    }
+  }
+  if (field.length || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r => r.length > 1 || (r[0] && r[0].trim() !== ''));
+}
+
+async function loadData(){
+  if (CSV_URL.includes('PASTE_YOUR')){
+    document.getElementById('tableBody').innerHTML =
+      '<tr><td class="empty-msg" colspan="10">⚠️ ยังไม่ได้ตั้งค่า CSV_URL — ดู SETUP_GUIDE.md ขั้นตอน Publish to web</td></tr>';
+    return;
+  }
+  try{
+    const res = await fetch(CSV_URL + (CSV_URL.includes('?') ? '&' : '?') + 'cachebust=' + Date.now());
+    const text = await res.text();
+    const rows = parseCSV(text);
+    if (rows.length === 0) return;
+    headers = rows[0];
+    allRows = rows.slice(1).map(r => {
+      const obj = {};
+      headers.forEach((h, i) => obj[h] = r[i] || '');
+      return obj;
+    });
+    renderStats();
+    renderTable(allRows);
+    document.getElementById('lastUpdated').textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleString('th-TH');
+  } catch(err){
+    document.getElementById('tableBody').innerHTML =
+      '<tr><td class="empty-msg" colspan="10">โหลดข้อมูลไม่สำเร็จ: ตรวจสอบว่า Publish to web แล้วและลิงก์ถูกต้อง</td></tr>';
+  }
+}
+
+function renderStats(){
+  const total = allRows.length;
+  const byTrack = { Stronger:0, Faster:0, Better:0 };
+  allRows.forEach(r => {
+    if (byTrack[r.Track] !== undefined) byTrack[r.Track]++;
+  });
+  const stats = [
+    { n: total, l: 'ทีมทั้งหมด' },
+    { n: byTrack.Stronger, l: '💪 Stronger' },
+    { n: byTrack.Faster, l: '⚡ Faster' },
+    { n: byTrack.Better, l: '✨ Better' }
+  ];
+  document.getElementById('statsRow').innerHTML = stats.map(s =>
+    `<div class="stat-card"><div class="n">${s.n}</div><div class="l">${s.l}</div></div>`
+  ).join('');
+}
+
+function renderTable(rows){
+  document.getElementById('tableHead').innerHTML =
+    headers.map(h => `<th onclick="sortBy('${h}')">${h}</th>`).join('');
+  document.getElementById('tableBody').innerHTML = rows.length ? rows.map(r =>
+    '<tr>' + headers.map(h => {
+      if (h === 'Track'){
+        return `<td><span class="track-pill track-${r[h]}">${r[h]}</span></td>`;
+      }
+      return `<td>${(r[h]||'').toString().replace(/</g,'&lt;')}</td>`;
+    }).join('') + '</tr>'
+  ).join('') : '<tr><td class="empty-msg" colspan="' + headers.length + '">ยังไม่มีทีมสมัคร</td></tr>';
+}
+
+let sortAsc = {};
+function sortBy(col){
+  sortAsc[col] = !sortAsc[col];
+  const sorted = [...getFiltered()].sort((a,b) => {
+    const av = a[col] || '', bv = b[col] || '';
+    return sortAsc[col] ? av.localeCompare(bv, 'th') : bv.localeCompare(av, 'th');
+  });
+  renderTable(sorted);
+}
+
+function getFiltered(){
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  const track = document.getElementById('trackFilter').value;
+  return allRows.filter(r => {
+    const matchesTrack = !track || r.Track === track;
+    const matchesSearch = !q || Object.values(r).some(v => (v||'').toString().toLowerCase().includes(q));
+    return matchesTrack && matchesSearch;
+  });
+}
+
+document.getElementById('searchBox').addEventListener('input', () => renderTable(getFiltered()));
+document.getElementById('trackFilter').addEventListener('change', () => renderTable(getFiltered()));
+
+function exportExcel(){
+  if (!allRows.length){ alert('ยังไม่มีข้อมูลให้ export'); return; }
+  const rowsToExport = getFiltered();
+  const ws = XLSX.utils.json_to_sheet(rowsToExport, { header: headers });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Registrations');
+  const dateStr = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `SFB_Hackathon_Registrations_${dateStr}.xlsx`);
+}
+</script>
+</body>
+</html>
